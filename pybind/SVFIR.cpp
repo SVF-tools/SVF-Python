@@ -806,9 +806,7 @@ void bind_svf_type(py::module& m) {
             .def("print", &SVFPointerType::print);
 
     py::class_<SVFIntegerType, SVFType>(m, "SVFIntegerType")
-            .def("print", &SVFIntegerType::print)
-            .def("setSignAndWidth", &SVFIntegerType::setSignAndWidth)
-            .def("isSigned", &SVFIntegerType::isSigned);
+            .def("print", &SVFIntegerType::print);
 
     py::class_<SVFFunctionType, SVFType>(m, "SVFFunctionType")
             .def("print", &SVFFunctionType::print)
