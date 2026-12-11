@@ -702,7 +702,11 @@ void bind_svf_var(py::module &m) {
             .def("hasAddressTaken", &SVF::FunObjVar::hasAddressTaken)
             .def("isVarArg", &SVF::FunObjVar::isVarArg)
             .def("isUncalledFunction", &SVF::FunObjVar::isUncalledFunction)
-            .def("hasReturn", &SVF::FunObjVar::hasReturn)
+            .def("mayReturn", &SVF::FunObjVar::mayReturn,
+                 "True if a return is reachable from the entry, or if that cannot be known (e.g. external functions)")
+            // Deprecated alias kept for existing scripts: FunObjVar::hasReturn was
+            // renamed to mayReturn in SVF (SVF-tools/SVF#1985).
+            .def("hasReturn", &SVF::FunObjVar::mayReturn, "Deprecated alias of mayReturn")
             .def("getFunctionType", &SVF::FunObjVar::getFunctionType, py::return_value_policy::reference)
             .def("getReturnType", &SVF::FunObjVar::getReturnType, py::return_value_policy::reference)
             .def("arg_size", &SVF::FunObjVar::arg_size)
