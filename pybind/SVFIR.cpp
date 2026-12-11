@@ -14,6 +14,23 @@
 namespace py = pybind11;
 using namespace SVF;
 
+// SVF-tools/SVF#1985 renamed FunObjVar::hasReturn to mayReturn.  The prebuilt
+// svf-lib on npm (used by the release and notebook CI) may still predate it,
+// while build.sh builds the latest SVF, so support both until they agree.
+template <typename T, typename = void>
+struct HasMayReturn : std::false_type {};
+template <typename T>
+struct HasMayReturn<T, std::void_t<decltype(std::declval<const T&>().mayReturn())>> : std::true_type {};
+
+template <typename F>
+static bool funObjVarMayReturn(const F& fun)
+{
+    if constexpr (HasMayReturn<F>::value)
+        return fun.mayReturn();
+    else
+        return fun.hasReturn();
+}
+
 void bind_svf_stmt(py::module& m) {
     py::class_<SVFStmt>(m, "SVFStmt")
             .def("toString", [](const SVFStmt* stmt) {
@@ -702,11 +719,11 @@ void bind_svf_var(py::module &m) {
             .def("hasAddressTaken", &SVF::FunObjVar::hasAddressTaken)
             .def("isVarArg", &SVF::FunObjVar::isVarArg)
             .def("isUncalledFunction", &SVF::FunObjVar::isUncalledFunction)
-            .def("mayReturn", &SVF::FunObjVar::mayReturn,
+            .def("mayReturn", &funObjVarMayReturn<SVF::FunObjVar>,
                  "True if a return is reachable from the entry, or if that cannot be known (e.g. external functions)")
             // Deprecated alias kept for existing scripts: FunObjVar::hasReturn was
             // renamed to mayReturn in SVF (SVF-tools/SVF#1985).
-            .def("hasReturn", &SVF::FunObjVar::mayReturn, "Deprecated alias of mayReturn")
+            .def("hasReturn", &funObjVarMayReturn<SVF::FunObjVar>, "Deprecated alias of mayReturn")
             .def("getFunctionType", &SVF::FunObjVar::getFunctionType, py::return_value_policy::reference)
             .def("getReturnType", &SVF::FunObjVar::getReturnType, py::return_value_policy::reference)
             .def("arg_size", &SVF::FunObjVar::arg_size)
