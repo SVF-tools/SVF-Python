@@ -1086,8 +1086,12 @@ class FunObjVar(BaseObjVar):
     def isUncalledFunction(self) -> bool: ...
     """Check if the function is an uncalled function"""
 
+    def mayReturn(self) -> bool: ...
+    """True if a return is reachable from the function entry, or if that cannot
+    be known (e.g. external functions); False if it definitely never returns"""
+
     def hasReturn(self) -> bool: ...
-    """Check if the function has a return"""
+    """Deprecated alias of mayReturn (renamed in SVF-tools/SVF#1985)"""
 
     def getFunctionType(self) -> SVFType: ...
     """Get the function type"""
